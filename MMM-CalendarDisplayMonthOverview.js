@@ -10,42 +10,13 @@ Module.register("MMM-CalendarDisplayMonthOverview", {
   },
 
   notificationReceived(notification, pl) {
-    if (notification === "CAL-DISPLAY-EVENTS") {
-      let splitArrayIntoSets = (array, setSize) => {
-        let sets = [];
-        for (let i = 0; i < array.length; i += setSize) {
-          sets.push(array.slice(i, i + setSize));
-        }
-        return sets;
-      };
-
-      let segments = splitArrayIntoSets(pl.data, 7);
-      let max = Math.max(...segments.flatMap((x) => x.map((e) => e.events)));
-
+    if (notification === "CAL_DISPLAY_EVENTS") {
+      this.month = pl.today.toLocaleDateString("default", { month: "long" });
       this.today = pl.today;
-      this.max = max;
-      this.month = new Date(pl.today).toLocaleString("default", {
-        month: "long"
-      });
+      this.events = pl.events;
+      this.days = pl.days;
 
-      segments = segments.map((seg) =>
-        seg.map((eventSegment) => {
-          let gradValue = Math.round((eventSegment.events / max) * 100);
-          let gradColour =
-            eventSegment.events > 0
-              ? `hsl(286,${gradValue}%,${60 - gradValue / 3}%)`
-              : "";
-
-          return {
-            ...eventSegment,
-            colour: eventSegment.day !== pl.today ? gradColour : "",
-            dow: new Date(eventSegment.day).getDay()
-          };
-        })
-      );
-
-      this.segments = segments;
-      this.updateDom(300);
+      this.updateDom();
     }
   },
 
@@ -59,10 +30,10 @@ Module.register("MMM-CalendarDisplayMonthOverview", {
 
   getTemplateData() {
     return {
-      segments: this.segments,
+      events: this.events,
       today: this.today,
-      max: this.max,
-      month: this.month
+      month: this.month,
+      days: this.days
     };
   }
 });

@@ -14,22 +14,16 @@
           <span id="{{ id }}">{{ x.str }}</span>
         </div>
 
-        {% for seg in segments %}
-          {% set event_found = false %}
-          {% set added = 0 %}
-          {% for events in seg %}
-            {% if events.dow == x.dow %}
-              {% set event_found = true %}
-              {% set added = added+1 %}
-              <div class="bubble {{ 'border' if events.events > 0 else '' }} {{ 'today' if events.day == today else '' }} {{ 'nextMonth' if events.nextMonth else '' }}"
-                   style="background-color: {{ events.colour }}">{{ events.day|toDayNumber }}</div>
-            {% endif %}
-          {% endfor %}
-
-          {% if not event_found %}<div class="bubble placeholder"></div>{% endif %}
-
+        {% for dom,dow in days %}
+          {% if dow == x.dow %}
+            <div class="bubble">
+              <span>{{dom}}</span>
+            </div>
+          {% endif %}
         {% endfor %}
       </div>
     {% endfor %}
   </div>
 </div>
+
+
